@@ -1,22 +1,8 @@
-function submitGuess(button, ~)
-% SUBMITGUESS  Update the game when the player clicks Guess.
-
-gameData = guidata(button);
-game = gameData.game;
-screen = gameData.screen;
-guess = getPlayerGuess(screen.guessBox);
-
-% Ignore empty entries and clicks after the round has ended.
-if isempty(guess) || ~strcmp(game.status, 'playing')
-    return
-end
+function game = submitGuess(game, guess)
+% SUBMITGUESS Apply one complete, nonblank guess to the current round.
+% First count and save the attempt, then use the new count to check if the
+% round should continue. Keeping this separate lets us test without a GUI.
 
 [game, isCorrect] = processGuess(game, guess);
 game.status = checkRoundStatus(isCorrect, game.guessesUsed, game.maxGuesses);
-
-% Save the new game state and redraw the results.
-gameData.game = game;
-guidata(button, gameData);
-set(screen.guessBox, 'String', '');
-showGameScreen(game, screen);
 end

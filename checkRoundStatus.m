@@ -1,7 +1,7 @@
 function status = checkRoundStatus(isCorrect, guessesUsed, maxGuesses)
-% CHECKROUNDSTATUS  Decide whether the player won, lost, or can keep going.
+% CHECKROUNDSTATUS Decide whether the player won, lost, or can keep guessing.
 
-% Check for a win first because the sixth guess can still be correct.
+% Check the answer before the guess limit. A correct last guess still wins.
 if isCorrect
     status = 'win';
 elseif guessesUsed >= maxGuesses
