@@ -1,11 +1,14 @@
 function [game, isCorrect] = processGuess(game, guess)
-% PROCESSGUESS Check the country name and save the result in the history.
+% Check a guess and record its result.
 
-% strcmpi compares the names without caring whether the letters are capital.
+% Compare the two names without checking capitalization.
 isCorrect = strcmpi(guess, game.targetCountry);
 
-% The new attempt count is also the index of the next history spot.
-game.guessesUsed = game.guessesUsed + 1;
-game.guessHistory{game.guessesUsed} = guess;
-game.guessCorrect(game.guessesUsed) = isCorrect;
+% Add one to the count and use that number to pick the history spot.
+guessNumber = game.guessesUsed + 1;
+game.guessesUsed = guessNumber;
+
+% Save the country name and whether it was correct in the same spot.
+game.guessHistory{guessNumber} = guess;
+game.guessCorrect(guessNumber) = isCorrect;
 end

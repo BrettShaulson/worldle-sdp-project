@@ -1,18 +1,21 @@
 function game = startRound()
-% STARTROUND Choose a country and create the starting game data.
+% Pick a country and reset the guess count and history.
 
-% Keep the country names and downloaded image names in the same order.
-% Picking one index selects both the answer and the matching picture.
-countries = {'Australia', 'Italy', 'Brazil'};
-spriteFiles = {'au.png', 'it.png', 'br.png'};
-countryNumber = randi(length(countries));
-game.targetCountry = countries{countryNumber};
-game.spriteFile = spriteFiles{countryNumber};
+% Each row pairs a country name with its picture file.
+countries = {'Australia', 'au.png';
+             'Italy',     'it.png';
+             'Brazil',    'br.png'};
 
-% Set aside one spot for each guess and one flag to tell whether it was
-% correct. The board only displays the spots the player has used.
+% Pick a random row and read the name and file from its two columns.
+row = randi(size(countries, 1));
+game.targetCountry = countries{row, 1};
+game.spriteFile = countries{row, 2};
+
+% Start with zero guesses out of six.
 game.maxGuesses = 6;
 game.guessesUsed = 0;
+
+% Reserve one spot for each guess and one flag for whether it was correct.
 game.guessHistory = cell(1, game.maxGuesses);
 game.guessCorrect = false(1, game.maxGuesses);
 game.status = 'playing';

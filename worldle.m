@@ -1,29 +1,30 @@
 function worldle
-% WORLDLE Play one round of the country guessing game in MATLAB.
-% Open this folder in MATLAB and run worldle to start a new round.
+% Start and play one round of Worldle.
 
-% Start a round so we know which of the three downloaded PNGs to open.
+% Pick a country and find its PNG in the sprites folder.
 game = startRound();
 gameFolder = fileparts(mfilename('fullpath'));
 spriteFile = fullfile(gameFolder, 'sprites', game.spriteFile);
 
-% Each PNG is a one-sprite sheet at its original 256-by-256 size.
-% Keep it at normal size and show the black shape on white.
-scene = simpleGameEngine(spriteFile, 256, 256, 1, [255 255 255]);
+% Load the 256-by-256 image at normal size on a white background.
+spriteSize = 256;
+white = [255 255 255];
+scene = simpleGameEngine(spriteFile, spriteSize, spriteSize, 1, white);
+
+% An empty screen tells showGameScreen to create the window and its labels.
 screen = showGameScreen(scene, game, []);
 
-% Read a guess, update the game data, and redraw the board. The loop ends
-% as soon as the player guesses correctly or runs out of attempts.
+% Read and display one guess at a time until the round ends.
 while strcmp(game.status, 'playing')
     guess = getPlayerGuess(scene, screen);
 
-    % An empty result means the player pressed Escape or closed the window.
+    % Stop if the player pressed Escape or closed the window.
     if isempty(guess)
-        return
+        break
     end
 
+    % Save the guess and show the updated count, history, and result.
     game = submitGuess(game, guess);
     showGameScreen(scene, game, screen);
 end
-% The final board stays visible so the player can read the result.
 end

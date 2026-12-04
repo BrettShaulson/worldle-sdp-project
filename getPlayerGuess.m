@@ -1,20 +1,24 @@
 function guess = getPlayerGuess(scene, screen)
-% GETPLAYERGUESS Read letters from the game window until Enter is pressed.
-% Return an empty guess if the player chooses to quit instead.
+% Read one country guess from the keyboard. An empty result means quit.
 
 guess = '';
-maxLength = 24;  % The entry row has space for a 24-character guess.
+maxLength = 24;
 
+% Keep reading keys while the game window is open.
 while isgraphics(scene.my_figure)
-    % The engine waits here for one key in the game window. Closing the
-    % window while it waits can interrupt the call, so check the figure.
     try
         key = lower(getKeyboardInput(scene));
     catch inputError
+        % Stop if the window closed while the engine was waiting for a key.
         if ~isgraphics(scene.my_figure)
             break
         end
         rethrow(inputError)
+    end
+
+    % Change the engine's name for the spacebar into a space character.
+    if strcmp(key, 'space')
+        key = ' ';
     end
 
     oldGuess = guess;
@@ -22,28 +26,28 @@ while isgraphics(scene.my_figure)
         close(scene.my_figure);
         break
     elseif strcmp(key, 'return')
-        % A blank or all-space entry should not use one of the attempts.
+        % Trim spaces and submit only if the player typed a name.
         guess = strtrim(guess);
         if ~isempty(guess)
             return
         end
     elseif strcmp(key, 'backspace') && ~isempty(guess)
+        % Delete the last character.
         guess(end) = [];
-    elseif strcmp(key, 'space') && length(guess) < maxLength
-        guess = [guess ' '];
-    elseif length(key) == 1 && key >= 'a' && key <= 'z' && ...
-            length(guess) < maxLength
-        guess = [guess key];
+    elseif length(guess) < maxLength && length(key) == 1
+        % Add letters and spaces until the guess reaches 24 characters.
+        if isletter(key) || key == ' '
+            guess = [guess key];
+        end
     end
 
-    % Update the entry label when a key changes the guess. The image
-    % stays in place while the player types.
+    % Update the entry label when the typed text changes.
     if ~strcmp(guess, oldGuess)
-        set(screen.entry, 'String', ['Guess  ' guess '_']);
+        screen.entry.String = ['Guess  ' guess '_'];
         drawnow
     end
 end
 
-% Escape and closing the window both discard the unfinished guess.
+% Discard the unfinished guess when the player quits.
 guess = '';
 end
