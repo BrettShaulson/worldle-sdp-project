@@ -1,9 +1,10 @@
 function game = submitGuess(game, guess)
 % Submit a country name and update the round.
+% guess is the name entered by the player.
 
-% Check the guess and save it to the history.
+% Save the guess and get its true or false result.
 [game, isCorrect] = processGuess(game, guess);
 
-% Use the result and the new count to decide if the round is over.
+% Set the status to playing, win, or loss using the new count.
 game.status = checkRoundStatus(isCorrect, game.guessesUsed, game.maxGuesses);
 end

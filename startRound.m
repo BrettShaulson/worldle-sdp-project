@@ -6,8 +6,9 @@ countries = {'Australia', 'au.png';
              'Italy',     'it.png';
              'Brazil',    'br.png'};
 
-% Pick a random row and read the name and file from its two columns.
+% Pick a random number from 1 to the number of rows.
 row = randi(size(countries, 1));
+% Column 1 holds the answer. Column 2 holds its PNG filename.
 game.targetCountry = countries{row, 1};
 game.spriteFile = countries{row, 2};
 
@@ -15,8 +16,10 @@ game.spriteFile = countries{row, 2};
 game.maxGuesses = 6;
 game.guessesUsed = 0;
 
-% Reserve one spot for each guess and one flag for whether it was correct.
+% Create an empty history spot for each try.
 game.guessHistory = cell(1, game.maxGuesses);
+% Store a true or false result for each guess.
 game.guessCorrect = false(1, game.maxGuesses);
+% The round starts in the playing state.
 game.status = 'playing';
 end
