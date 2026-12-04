@@ -24,6 +24,7 @@ classdef simpleGameEngine < handle
             % the call also supplies a zoom or a background color.
             obj.sprite_height = spriteHeight;
             obj.sprite_width = spriteWidth;
+            % nargin counts the inputs supplied to this call.
             if nargin >= 4
                 obj.zoom = zoom;
             end
@@ -58,15 +59,19 @@ classdef simpleGameEngine < handle
 
             % Count the sprites using their size and the one-pixel gaps.
             % The sheet has a gap between sprites and ends at the last sprite.
+            % size(sheet, 1) counts pixel rows. size(sheet, 2) counts columns.
             spriteRows = floor((size(sheet, 1) + 1) / (spriteHeight + 1));
             spriteCols = floor((size(sheet, 2) + 1) / (spriteWidth + 1));
 
             % Read each row left to right. Save each picture and its matching
             % transparency in the same numbered spot in the two lists.
             for row = 1:spriteRows
+                % Find the pixel rows for this row of sprites.
                 rows = (row - 1) * (spriteHeight + 1) + (1:spriteHeight);
                 for col = 1:spriteCols
+                    % Find the pixel columns for this sprite.
                     cols = (col - 1) * (spriteWidth + 1) + (1:spriteWidth);
+                    % The last colon keeps all three color channels.
                     obj.sprites{end + 1} = sheet(rows, cols, :);
                     obj.sprites_transparency{end + 1} = opacity(rows, cols, :);
                 end
@@ -77,6 +82,7 @@ classdef simpleGameEngine < handle
             % Each number in the background grid picks a sprite from the list.
             % If a foreground grid is supplied, its sprites go on top.
             hasForeground = nargin >= 3;
+            % Both grids need a sprite position for every tile.
             if hasForeground && ~isequal(size(background), size(foreground))
                 error('The background and foreground grids must be the same size.');
             end
@@ -86,11 +92,13 @@ classdef simpleGameEngine < handle
             height = obj.sprite_height;
             width = obj.sprite_width;
             [numRows, numCols] = size(background);
+            % Create a blank RGB image large enough for all the tiles.
             scene = zeros(numRows * height, numCols * width, 3, 'uint8');
 
             % Fill an empty tile with the scene's background color. That
             % color will show through any transparent part of a sprite.
             emptyTile = zeros(height, width, 3, 'uint8');
+            % Fill the red, green, and blue channels one at a time.
             for channel = 1:3
                 emptyTile(:, :, channel) = obj.background_color(channel);
             end
@@ -107,6 +115,7 @@ classdef simpleGameEngine < handle
                     if hasForeground
                         tile = obj.blendSprite(tile, foreground(row, col));
                     end
+                    % Copy the finished tile to its pixel rows and columns.
                     scene(rows, cols, :) = tile;
                 end
             end
@@ -119,6 +128,7 @@ classdef simpleGameEngine < handle
                 obj.my_figure = figure( ...
                     'KeyPressFcn', @(source, event) guidata(source, event.Key), ...
                     'KeyReleaseFcn', @(source, ~) guidata(source, 0));
+                % The new window starts with no display image.
                 obj.my_image = [];
             end
 
@@ -160,6 +170,7 @@ classdef simpleGameEngine < handle
             % Multiply by the zoom to get the size of one tile on screen.
             tileHeight = obj.sprite_height * obj.zoom;
             tileWidth = obj.sprite_width * obj.zoom;
+            % Read the size of the whole image after zooming.
             [sceneHeight, sceneWidth, ~] = size(obj.my_image.CData);
 
             % Divide the click position by the tile size and round up.
@@ -175,6 +186,7 @@ classdef simpleGameEngine < handle
             % the tile underneath to show at each pixel.
             opacity = obj.sprites_transparency{spriteID};
             sprite = obj.sprites{spriteID};
+            % The tile underneath uses the remaining opacity, 255 minus opacity.
             tile = sprite .* (opacity / 255) + tile .* ((255 - opacity) / 255);
         end
     end
